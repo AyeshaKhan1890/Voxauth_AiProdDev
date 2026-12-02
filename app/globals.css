@@ -1,8 +1,51 @@
 @import "tailwindcss";
 
-/* Dark mode (default) */
+/* Light mode (default) */
 :root {
+
+  --canvas: #f4f7fb;
+  --canvas-elevated: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #eef2f8;
+  --surface-3: #e3e9f2;
+  --line: #d3dbe7;
+  --line-soft: rgba(71, 85, 105, 0.18);
+  --text: #0e1622;
+  --text-soft: #384659;
+  --muted: #526176;
+  --faint: #6f7d92;
+  --cyan: #0d8f84;
+  --cyan-deep: #0a6f67;
+  --violet: #5b4bd1;
+  --magenta: #c2308f;
+  --authentic: #0b7f56;
+  --uncertain: #9a6000;
+  --synthetic: #c92a43;
+  --on-accent: #ffffff;
+  --tint-rgb: 15, 23, 42;
+  --line-rgb: 71, 85, 105;
+  --accent-rgb: 13, 143, 132;
+  --violet-rgb: 91, 75, 209;
+  --magenta-rgb: 194, 48, 143;
+  --authentic-rgb: 11, 127, 86;
+  --uncertain-rgb: 154, 96, 0;
+  --synthetic-rgb: 201, 42, 67;
+  --shadow-rgb: 15, 23, 42;
+  --shadow-k: 0.3;
+  --shadow-soft: 0 24px 80px rgba(15, 23, 42, 0.1);
+  --paper: #ffffff;
+  --paper-2: #edf1f7;
+  --paper-card: #f4f7fb;
+  --ink: var(--text);
+  --paper-muted: var(--text-soft);
+  --font-display: var(--font-geist-sans), Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
+
+/* Dark mode */
+html[data-theme="dark"] {
   color-scheme: dark;
+
   --canvas: #05070b;
   --canvas-elevated: #080d14;
   --surface-1: #0c121c;
@@ -42,43 +85,6 @@
   --paper-muted: var(--text-soft);
 }
 
-/* Light mode */
-html[data-theme="light"] {
-  color-scheme: light;
-  --canvas: #f4f7fb;
-  --canvas-elevated: #ffffff;
-  --surface-1: #ffffff;
-  --surface-2: #eef2f8;
-  --surface-3: #e3e9f2;
-  --line: #d3dbe7;
-  --line-soft: rgba(71, 85, 105, 0.18);
-  --text: #0e1622;
-  --text-soft: #384659;
-  --muted: #526176;
-  --faint: #6f7d92;
-  --cyan: #0d8f84;
-  --cyan-deep: #0a6f67;
-  --violet: #5b4bd1;
-  --magenta: #c2308f;
-  --authentic: #0b7f56;
-  --uncertain: #9a6000;
-  --synthetic: #c92a43;
-  --on-accent: #ffffff;
-  --tint-rgb: 15, 23, 42;
-  --line-rgb: 71, 85, 105;
-  --accent-rgb: 13, 143, 132;
-  --violet-rgb: 91, 75, 209;
-  --magenta-rgb: 194, 48, 143;
-  --authentic-rgb: 11, 127, 86;
-  --uncertain-rgb: 154, 96, 0;
-  --synthetic-rgb: 201, 42, 67;
-  --shadow-rgb: 15, 23, 42;
-  --shadow-k: 0.3;
-  --shadow-soft: 0 24px 80px rgba(15, 23, 42, 0.1);
-  --paper: #ffffff;
-  --paper-2: #edf1f7;
-  --paper-card: #f4f7fb;
-}
 
 @theme inline {
   --color-background: var(--canvas);
@@ -421,8 +427,8 @@ a { color: inherit; text-decoration: none; }
 .theme-switcher-compact button { width: 38px; padding: 0; }
 
 /* Layout fixes after removing labels, search and profile controls */
-html { color-scheme: dark; }
-html[data-theme="light"] { color-scheme: light; }
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
 body { transition: background .3s ease, color .3s ease; }
 .manifesto-grid, .workflow-heading, .workflow-heading > div:last-child { grid-template-columns: 1fr; }
 .topbar-actions { margin-left: auto; }
