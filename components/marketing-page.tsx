@@ -4,10 +4,8 @@ import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import {
   ArrowRight,
-  AudioLines,
   Check,
   ChevronRight,
-  CircleDot,
   FileAudio,
   Fingerprint,
   Globe2,
@@ -35,28 +33,24 @@ const waveform = [
 const features = [
   {
     icon: ScanSearch,
-    kicker: "DETECTION",
     title: "See beyond the score",
     copy: "Review suspicious moments on an evidence timeline instead of trusting a lonely percentage.",
     className: "feature-card-wide feature-cyan",
   },
   {
     icon: Globe2,
-    kicker: "MULTILINGUAL",
     title: "Built in Urdu. Going global.",
     copy: "Clear model coverage for every language and dialect—available, beta, limited, or planned.",
     className: "feature-violet",
   },
   {
     icon: Fingerprint,
-    kicker: "PROVENANCE",
     title: "Keep the chain intact",
     copy: "Preserve model version, file metadata, limitations, and human review in every report.",
     className: "feature-dark",
   },
   {
     icon: LockKeyhole,
-    kicker: "PRIVACY",
     title: "Sensitive by design",
     copy: "Visible consent, retention, and deletion controls for audio that deserves careful handling.",
     className: "feature-card-wide feature-pink",
@@ -122,7 +116,6 @@ function DetectorDemo() {
     <div className="detector-shell">
       <div className="detector-topline">
         <div className="window-dots" aria-hidden="true"><i /><i /><i /></div>
-        <span>VOICE AUTHENTICITY LAB</span>
         <span className="demo-pill">INTERACTIVE DEMO</span>
       </div>
 
@@ -231,7 +224,6 @@ export function MarketingPage() {
           </nav>
           <div className="header-actions">
             <ThemeSwitcher compact />
-            <a className="text-link header-signin" href="/studio">Sign in</a>
             <a className="button-primary button-small header-cta" href="/studio?view=analyze">Analyze audio <ArrowRight size={15} /></a>
             <button className="menu-button" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen(!menuOpen)}>
               {menuOpen ? <X /> : <Menu />}
@@ -262,46 +254,31 @@ export function MarketingPage() {
           </motion.div>
 
           <motion.div className="hero-3d-hud" initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: .35 }}>
-            <div className="hud-readout hud-readout-top"><span>VOICE CORE</span><strong>ACTIVE</strong><i /></div>
-            <div className="hud-readout hud-readout-side"><span>LATENT SIGNAL</span><strong>03.482 THz</strong><i /></div>
-            <div className="core-tracker"><span /><i /><small>UR-v1.4<br/>SPECTRAL FIELD</small></div>
-            <div className="scene-coordinate coordinate-a">X 03.14 / Y 08.72</div>
-            <div className="scene-coordinate coordinate-b">SIGNAL DEPTH 04</div>
+            <div className="core-tracker"><span /><i /></div>
           </motion.div>
         </div>
 
-        <div className="hero-foot site-container">
-          <span>BUILT FOR HIGH-STAKES AUDIO</span>
-          <div><span>NEWSROOMS</span><span>TRUST & SAFETY</span><span>FRAUD TEAMS</span><span>CALL CENTERS</span></div>
-        </div>
       </section>
 
       <section className="lab-demo-section">
         <div className="lab-demo-noise" aria-hidden="true" />
         <div className="site-container lab-demo-grid">
           <motion.div className="lab-demo-copy" initial={reduceMotion ? false : { opacity: 0, x: -25 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: .35 }}>
-            <span className="lab-index">LIVE / 001</span>
-            <p className="overline">STEP INTO THE SIGNAL</p>
             <h2>Don’t just watch it.<br/><em>Interrogate it.</em></h2>
-            <p>Drop in a recording and experience the complete authenticity flow. This interactive demo stays honest: it simulates the future model response without sending your audio anywhere.</p>
-            <div className="lab-specs"><span><small>MODEL</small><strong>UR-v1.4</strong></span><span><small>INPUT</small><strong>VOICE / 48kHz</strong></span><span><small>MODE</small><strong>LOCAL DEMO</strong></span></div>
+            <p>Drop in a recording and walk through the full authenticity flow. The demo is simulated, and your audio never leaves your device.</p>
           </motion.div>
           <motion.div className="lab-demo-instrument" initial={reduceMotion ? false : { opacity: 0, y: 25, rotateX: 4 }} whileInView={{ opacity: 1, y: 0, rotateX: 0 }} viewport={{ once: true, amount: .25 }}>
             <div className="instrument-glow" />
             <DetectorDemo />
-            <div className="floating-signal floating-signal-one"><AudioLines size={15} /><span>Signal quality</span><strong>GOOD</strong></div>
-            <div className="floating-signal floating-signal-two"><CircleDot size={15} /><span>Model</span><strong>UR-v1.4</strong></div>
           </motion.div>
         </div>
       </section>
 
       <section className="manifesto-section" id="platform">
         <div className="site-container manifesto-grid">
-          <div className="section-label"><span>01</span> THE PLATFORM</div>
           <div className="manifesto-copy">
-            <p className="overline">A NEW STANDARD FOR AUDIO TRUTH</p>
             <h2>A detector should give you more than <em>a number.</em></h2>
-            <p className="section-lead">Voxauth combines multilingual deepfake detection with evidence, context, and responsible human review—so every verdict can be understood, questioned, and acted on.</p>
+            <p className="section-lead">Voxauth pairs multilingual deepfake detection with evidence and human review, so every verdict can be understood and questioned.</p>
           </div>
         </div>
 
@@ -317,11 +294,11 @@ export function MarketingPage() {
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ delay: index * 0.06 }}
               >
-                <div className="feature-card-head"><span>{feature.kicker}</span><span className="feature-icon"><Icon size={20} /></span></div>
+                <div className="feature-card-head"><span className="feature-icon"><Icon size={20} /></span></div>
                 {index === 0 && <div className="feature-wave"><MiniWaveform /><i /><i /></div>}
                 {index === 1 && <div className="language-orbit"><span>اُردُو</span><i>EN</i><i>AR</i><i>ES</i></div>}
                 {index === 2 && <div className="fingerprint-rings"><i /><i /><i /><Fingerprint size={30} /></div>}
-                {index === 3 && <div className="privacy-visual"><LockKeyhole size={26} /><span>Audio encrypted</span><span className="privacy-line" /></div>}
+                {index === 3 && <div className="privacy-visual"><LockKeyhole size={26} /><span className="privacy-line" /></div>}
                 <div className="feature-copy"><h3>{feature.title}</h3><p>{feature.copy}</p></div>
               </motion.article>
             );
@@ -332,8 +309,7 @@ export function MarketingPage() {
       <section className="workflow-section" id="workflow">
         <div className="site-container">
           <div className="workflow-heading">
-            <div className="section-label"><span>02</span> THE FLOW</div>
-            <div><p className="overline">FROM AUDIO TO EVIDENCE</p><h2>Three steps.<br/>No black box.</h2></div>
+            <div><h2>Three steps.<br/>No black box.</h2></div>
           </div>
           <div className="workflow-grid">
             {[
@@ -356,10 +332,8 @@ export function MarketingPage() {
       <section className="coverage-section" id="coverage">
         <div className="site-container coverage-grid">
           <div className="coverage-copy">
-            <div className="section-label light"><span>03</span> LANGUAGE COVERAGE</div>
-            <p className="overline">LOCAL FIRST. GLOBAL NEXT.</p>
             <h2>Every voice deserves a model that understands it.</h2>
-            <p>Voxauth started with Urdu—not as an afterthought, but as the foundation. Every new language ships with visible coverage, limitations, and evaluation status.</p>
+            <p>Voxauth started with Urdu as its foundation. Every new language ships with visible coverage, limitations, and evaluation status.</p>
             <a className="button-light" href="/studio?view=coverage">Explore model coverage <ArrowRight size={17} /></a>
           </div>
           <div className="coverage-panel">
@@ -377,19 +351,18 @@ export function MarketingPage() {
         <div className="site-container security-card">
           <SignalField />
           <div className="security-copy">
-            <span className="security-kicker"><ShieldCheck size={16} /> BUILT FOR RESPONSIBLE DECISIONS</span>
             <h2>Truth needs<br/><em>good instruments.</em></h2>
             <p>Start with a detector that shows its work—and treats every recording like the sensitive evidence it is.</p>
-            <div className="security-actions"><a className="button-primary button-large" href="/studio?view=analyze">Open Voxauth <ArrowRight size={18} /></a><a href="#top">Read our principles</a></div>
+            <div className="security-actions"><a className="button-primary button-large" href="/studio?view=analyze">Open Voxauth <ArrowRight size={18} /></a></div>
           </div>
-          <div className="security-seal"><span><ShieldCheck size={38} /></span><strong>ASSESS.<br/>DON’T ASSUME.</strong><small>Voxauth / 2026</small></div>
+          <div className="security-seal"><span><ShieldCheck size={38} /></span><strong>ASSESS.<br/>DON’T ASSUME.</strong></div>
         </div>
       </section>
 
       <footer className="marketing-footer">
         <div className="site-container footer-top">
           <div><VoxauthLogo /><p>Multilingual voice authenticity,<br/>built for evidence.</p></div>
-          <div className="footer-links"><div><strong>PRODUCT</strong><a href="#platform">Platform</a><a href="#coverage">Coverage</a><a href="/studio">Studio</a></div><div><strong>TRUST</strong><a href="#security">Security</a><a href="#security">Responsible use</a><a href="#security">Privacy</a></div></div>
+          <div className="footer-links"><div><strong>PRODUCT</strong><a href="#platform">Platform</a><a href="#coverage">Coverage</a><a href="/studio">Studio</a></div><div><strong>TRUST</strong><a href="#security">Security</a></div></div>
         </div>
         <div className="site-container footer-bottom"><span>© 2026 Voxauth. All rights reserved.</span><span>Hear what’s real.</span></div>
       </footer>

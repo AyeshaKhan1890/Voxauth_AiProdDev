@@ -36,9 +36,9 @@ test("includes the realtime 3D scene, theme system, and motion safeguards", asyn
   assert.match(scene, /icosahedronGeometry/);
   assert.match(scene, /ParticleWavefield/);
   assert.match(scene, /useReducedMotion/);
-  assert.match(themes, /Spectral/);
-  assert.match(themes, /Ember/);
-  assert.match(themes, /Aurora/);
+  assert.match(themes, /Light/);
+  assert.match(themes, /Dark/);
+  assert.doesNotMatch(themes, /Ember|Aurora|Spectral/);
   assert.match(marketing, /ImmersiveSignalScene/);
   assert.match(studio, /ImmersiveSignalScene/);
   assert.match(styles, /prefers-reduced-motion:\s*reduce/);

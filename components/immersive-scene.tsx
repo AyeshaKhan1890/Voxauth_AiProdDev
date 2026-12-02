@@ -48,7 +48,10 @@ const fragmentShader = `
   }
 `;
 
-type Palette = { primary: string; secondary: string; tertiary: string };
+type Palette = { primary: string; secondary: string; tertiary: string; additive: boolean };
+
+// Additive glow works on dark backgrounds; light mode needs normal blending to stay visible.
+const blendingFor = (palette: Palette) => (palette.additive ? THREE.AdditiveBlending : THREE.NormalBlending);
 
 function CameraDrift() {
   const { camera, pointer } = useThree();
@@ -102,15 +105,15 @@ function VoiceCore({ palette }: { palette: Palette }) {
       </mesh>
       <mesh scale={1.12} rotation={[0.55, 0.2, 0.28]}>
         <torusGeometry args={[1.55, 0.009, 8, 220]} />
-        <meshBasicMaterial color={palette.primary} transparent opacity={0.46} blending={THREE.AdditiveBlending} />
+        <meshBasicMaterial color={palette.primary} transparent opacity={0.46} blending={blendingFor(palette)} />
       </mesh>
       <mesh scale={1.15} rotation={[1.15, 0.45, -0.38]}>
         <torusGeometry args={[1.7, 0.006, 8, 220]} />
-        <meshBasicMaterial color={palette.secondary} transparent opacity={0.32} blending={THREE.AdditiveBlending} />
+        <meshBasicMaterial color={palette.secondary} transparent opacity={0.32} blending={blendingFor(palette)} />
       </mesh>
       <mesh scale={1.05} rotation={[0.2, 1.15, 0.7]}>
         <torusGeometry args={[1.78, 0.004, 8, 220]} />
-        <meshBasicMaterial color={palette.tertiary} transparent opacity={0.22} blending={THREE.AdditiveBlending} />
+        <meshBasicMaterial color={palette.tertiary} transparent opacity={0.22} blending={blendingFor(palette)} />
       </mesh>
       <pointLight color={palette.primary} intensity={8} distance={6} decay={2} />
     </group>
@@ -164,7 +167,7 @@ function ParticleWavefield({ palette }: { palette: Palette }) {
         opacity={0.62}
         sizeAttenuation
         depthWrite={false}
-        blending={THREE.AdditiveBlending}
+        blending={blendingFor(palette)}
       />
     </points>
   );
@@ -194,7 +197,7 @@ function SignalDust({ palette }: { palette: Palette }) {
   return (
     <points ref={ref}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[positions, 3]} /></bufferGeometry>
-      <pointsMaterial color={palette.secondary} size={0.018} transparent opacity={0.52} depthWrite={false} blending={THREE.AdditiveBlending} />
+      <pointsMaterial color={palette.secondary} size={0.018} transparent opacity={0.52} depthWrite={false} blending={blendingFor(palette)} />
     </points>
   );
 }
@@ -239,7 +242,7 @@ function SignalShards({ palette }: { palette: Palette }) {
     <group ref={group}>
       <instancedMesh ref={mesh} args={[undefined, undefined, count]}>
         <octahedronGeometry args={[1, 0]} />
-        <meshBasicMaterial color={palette.tertiary} transparent opacity={0.65} blending={THREE.AdditiveBlending} />
+        <meshBasicMaterial color={palette.tertiary} transparent opacity={0.65} blending={blendingFor(palette)} />
       </instancedMesh>
     </group>
   );

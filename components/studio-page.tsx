@@ -17,10 +17,8 @@ import {
   ArrowRight,
   AudioLines,
   Bell,
-  BookOpen,
   Check,
   CheckCircle2,
-  ChevronDown,
   ChevronRight,
   CircleDot,
   Clock3,
@@ -33,7 +31,6 @@ import {
   History,
   Languages,
   LayoutDashboard,
-  LifeBuoy,
   LockKeyhole,
   Menu,
   Mic2,
@@ -41,8 +38,6 @@ import {
   Play,
   Plus,
   ScanSearch,
-  Search,
-  Settings,
   ShieldCheck,
   Sparkles,
   Square,
@@ -94,11 +89,6 @@ const languageProfiles = {
     label: "Urdu",
     modelName: "AASIST-L Urdu",
     modelDescription: "Fine-tuned on TTS + voice conversion",
-  },
-  ar: {
-    label: "Arabic",
-    modelName: "AASIST-L Arabic",
-    modelDescription: "Fine-tuned on AFAD-MSA (proprietary TTS)",
   },
 } as const;
 
@@ -163,10 +153,10 @@ function VerdictBadge({ tone, children }: { tone: string; children: React.ReactN
   return <span className={`verdict-badge verdict-${tone}`}><i />{children}</span>;
 }
 
-function PageHeader({ eyebrow, title, copy, action }: { eyebrow: string; title: string; copy?: string; action?: React.ReactNode }) {
+function PageHeader({ eyebrow, title, copy, action }: { eyebrow?: string; title: string; copy?: string; action?: React.ReactNode }) {
   return (
     <div className="studio-page-header">
-      <div><span>{eyebrow}</span><h1>{title}</h1>{copy && <p>{copy}</p>}</div>
+      <div>{eyebrow && <span>{eyebrow}</span>}<h1>{title}</h1>{copy && <p>{copy}</p>}</div>
       {action}
     </div>
   );
@@ -239,14 +229,13 @@ function DashboardView({
   const uncertainEnd = authenticEnd + pct(uncertain);
   const donutBackground = total
     ? `conic-gradient(#4ade9f 0 ${authenticEnd}%, #f5b64a ${authenticEnd}% ${uncertainEnd}%, #ff6b7a ${uncertainEnd}% 100%)`
-    : "conic-gradient(#2a3446 0 100%)";
+    : "conic-gradient(var(--surface-3) 0 100%)";
 
   return (
     <div className="view-stack">
       <PageHeader
         eyebrow={dateLabel}
         title={greeting}
-        copy="Here’s what’s happening across your audio workspace."
         action={<button className="studio-primary" onClick={() => onNavigate("analyze")}><Plus size={17} /> New analysis</button>}
       />
       {error && <div className="analysis-api-error"><AlertTriangle size={14} /><span>{error}</span></div>}
@@ -255,7 +244,6 @@ function DashboardView({
         <SignalField />
         <div className="dashboard-3d-scene"><ImmersiveSignalScene theme={theme} /></div>
         <div className="dashboard-hero-copy">
-          <span className="dashboard-kicker"><Sparkles size={14} /> VOICE AUTHENTICITY LAB</span>
           <h2>What do you want to verify?</h2>
           <p>Upload or record a voice sample and get an evidence-led assessment in moments.</p>
           <button className="studio-light-button" onClick={() => onNavigate("analyze")}><Upload size={17} /> Analyze audio <ArrowRight size={16} /></button>
@@ -270,12 +258,12 @@ function DashboardView({
         <article><div><span>ANALYSES · LAST 30 DAYS</span><AudioLines /></div><strong>{stats ? total : "–"}</strong><small className="metric-up">{stats ? trend : "Loading…"}</small></article>
         <article><div><span>NEEDS REVIEW</span><AlertTriangle /></div><strong>{stats ? uncertain : "–"}</strong><small>inconclusive results</small></article>
         <article><div><span>AVG. PROCESSING</span><Clock3 /></div><strong>{stats?.avg_processing_ms != null ? `${(stats.avg_processing_ms / 1000).toFixed(1)}s` : "–"}</strong><small>{stats?.avg_duration_seconds != null ? `avg. clip ${stats.avg_duration_seconds.toFixed(1)}s` : "no data yet"}</small></article>
-        <article><div><span>MODEL STATUS</span><ShieldCheck /></div><strong>{apiStatus === "ready" ? "Online" : apiStatus === "checking" ? "…" : "Offline"}</strong><small className={apiStatus === "ready" ? "metric-up" : ""}>{apiStatus === "ready" ? "Urdu and Arabic models loaded" : apiStatus === "checking" ? "Checking service" : "Start the Python API"}</small></article>
+        <article><div><span>MODEL STATUS</span><ShieldCheck /></div><strong>{apiStatus === "ready" ? "Online" : apiStatus === "checking" ? "…" : "Offline"}</strong><small className={apiStatus === "ready" ? "metric-up" : ""}>{apiStatus === "ready" ? "Urdu model loaded" : apiStatus === "checking" ? "Checking service" : "Start the Python API"}</small></article>
       </section>
 
       <section className="dashboard-columns">
         <article className="studio-panel recent-panel">
-          <div className="panel-heading"><div><span>RECENT ACTIVITY</span><h3>Latest analyses</h3></div><button onClick={() => onNavigate("history")}>View all <ArrowRight size={15} /></button></div>
+          <div className="panel-heading"><div><h3>Latest analyses</h3></div><button onClick={() => onNavigate("history")}>View all <ArrowRight size={15} /></button></div>
           <div className="recent-list">
             {recent === null && !error && <p style={{ padding: "24px" }}>Loading…</p>}
             {recent !== null && recent.length === 0 && <p style={{ padding: "24px" }}>No analyses yet. Run one from New analysis.</p>}
@@ -292,7 +280,7 @@ function DashboardView({
         </article>
 
         <article className="studio-panel signal-overview">
-          <div className="panel-heading"><div><span>30-DAY SIGNAL</span><h3>Verdict mix</h3></div></div>
+          <div className="panel-heading"><div><h3>Verdict mix</h3></div></div>
           <div className="donut-wrap">
             <div className="donut-chart" style={{ background: donutBackground }}><div><strong>{total}</strong><span>analyses</span></div></div>
             <div className="donut-legend">
@@ -387,13 +375,13 @@ function AnalysisResult({ result, audioUrl, onReset }: { result: AnalysisRespons
         <div className="result-file-line"><span className="file-type-icon"><FileAudio size={18} /></span><span><strong>{result.audio.filename}</strong><small>{result.analysis_id} · Analyzed just now · {result.model.name}</small></span><VerdictBadge tone={result.verdict}>{verdictCopy.label}</VerdictBadge></div>
         <div className="result-assessment">
           <div className="assessment-orbit"><span>{score}<small>%</small></span><i /></div>
-          <div className="assessment-copy"><span>MODEL ASSESSMENT</span><h2>{verdictCopy.heading}</h2><p>{verdictCopy.copy}</p></div>
+          <div className="assessment-copy"><h2>{verdictCopy.heading}</h2><p>{verdictCopy.copy}</p></div>
           <div className="assessment-meta"><span><small>INPUT QUALITY</small><strong><i className={`quality-dot quality-dot-${result.quality.rating}`} /> {result.quality.rating === "good" ? "Good" : "Limited"}</strong></span><span><small>ANALYSIS LANGUAGE</small><strong>{result.analysis_language === "ar" ? "Arabic" : "Urdu"} · selected</strong></span><span><small>PROCESSING</small><strong>{(result.processing_ms / 1000).toFixed(2)} seconds</strong></span></div>
         </div>
       </section>
 
       <section className="studio-panel evidence-player">
-        <div className="panel-heading"><div><span>WINDOW TIMELINE</span><h3>AASIST synthetic-likelihood regions</h3></div><span className="evidence-count">{flaggedWindows.length} {flaggedWindows.length === 1 ? "window" : "windows"} above threshold</span></div>
+        <div className="panel-heading"><div><h3>AASIST synthetic-likelihood regions</h3></div><span className="evidence-count">{flaggedWindows.length} {flaggedWindows.length === 1 ? "window" : "windows"} above threshold</span></div>
         <div className="audio-controls-line">
           <button className="play-button" aria-label="Play or pause audio" onClick={togglePlayback}><Play size={17} fill="currentColor" /></button>
           <span>00:00</span><StudioWaveform result evidence={flaggedWindows} duration={result.audio.duration_seconds} /><span>{formatAnalysisTime(result.audio.duration_seconds)}</span>
@@ -406,11 +394,11 @@ function AnalysisResult({ result, audioUrl, onReset }: { result: AnalysisRespons
 
       <section className="result-grid">
         <article className="studio-panel evidence-list-panel">
-          <div className="panel-heading"><div><span>MODEL OUTPUT</span><h3>{flaggedWindows.length ? "Highest flagged windows" : "Highest synthetic-likelihood windows"}</h3></div></div>
+          <div className="panel-heading"><div><h3>{flaggedWindows.length ? "Highest flagged windows" : "Highest synthetic-likelihood windows"}</h3></div></div>
           {evidenceWindows.map((window, index) => (
             <button className="evidence-item" key={window.index} onClick={() => playWindow(window.start_seconds, window.end_seconds)}>
               <span className="evidence-index">{(index + 1).toString().padStart(2, "0")}</span>
-              <span><strong>Window {window.index + 1} synthetic likelihood</strong><small>{formatAnalysisTime(window.start_seconds, true)} – {formatAnalysisTime(window.end_seconds, true)} · {Math.round(window.synthetic_probability * 100)}% synthetic</small><p>AASIST-L scored this overlapping excerpt; it does not generate a textual acoustic explanation.</p></span>
+              <span><strong>Window {window.index + 1} synthetic likelihood</strong><small>{formatAnalysisTime(window.start_seconds, true)} – {formatAnalysisTime(window.end_seconds, true)} · {Math.round(window.synthetic_probability * 100)}% synthetic</small></span>
               <Play size={15} />
             </button>
           ))}
@@ -418,9 +406,8 @@ function AnalysisResult({ result, audioUrl, onReset }: { result: AnalysisRespons
         </article>
 
         <article className="studio-panel result-info-panel">
-          <div className="panel-heading"><div><span>ANALYSIS DETAILS</span><h3>File & model</h3></div></div>
+          <div className="panel-heading"><div><h3>File & model</h3></div></div>
           <dl><div><dt>Duration</dt><dd>{formatAnalysisTime(result.audio.duration_seconds, true)}</dd></div><div><dt>Format</dt><dd>{extension}</dd></div><div><dt>Sample rate</dt><dd>{(result.audio.sample_rate_hz / 1000).toFixed(1)} kHz</dd></div><div><dt>Channels</dt><dd>{result.audio.channels === 1 ? "Mono" : `${result.audio.channels} channels`}</dd></div><div><dt>Model</dt><dd>{result.model.name}</dd></div><div><dt>Analysis ID</dt><dd>{result.analysis_id}</dd></div></dl>
-          <button className="detail-link"><FileText size={16} /> View complete methodology <ArrowRight size={14} /></button>
         </article>
       </section>
 
@@ -431,7 +418,7 @@ function AnalysisResult({ result, audioUrl, onReset }: { result: AnalysisRespons
 
 function AnalyzeView({ theme }: { theme: VoxauthTheme }) {
   const [phase, setPhase] = useState<AnalysisPhase>("input");
-  const [language, setLanguage] = useState<"ur" | "ar">("ur");
+  const language = "ur" as const;
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<AnalysisResponse | null>(null);
   const [analysisError, setAnalysisError] = useState("");
@@ -539,7 +526,7 @@ function AnalyzeView({ theme }: { theme: VoxauthTheme }) {
     setStage(0);
     setPhase("processing");
     try {
-      const analysis = await analyzeAudio(file, language, controller.signal);
+      const analysis = await analyzeAudio(file, "ur", controller.signal);
       if (controller.signal.aborted) return;
       setStage(stages.length - 1);
       setResult(analysis);
@@ -580,9 +567,8 @@ function AnalyzeView({ theme }: { theme: VoxauthTheme }) {
         <ImmersiveSignalScene theme={theme} className="processing-3d-scene" />
         <div className="processing-file"><span className="file-type-icon"><FileAudio size={20} /></span><span><strong>{selectedName}</strong><small>Fine-tuned AASIST-L · {languageProfiles[language].label} profile</small></span></div>
         <div className="processing-visual"><StudioWaveform scanning /><div className="processing-orbit"><ScanSearch size={23} /><i /></div></div>
-        <span className="processing-kicker">ANALYSIS IN PROGRESS</span>
         <h1>{stages[stage]}</h1>
-        <p>The API is normalizing the recording and scoring the complete audio in overlapping model windows.</p>
+        <p>Normalizing your recording and scoring it in overlapping windows.</p>
         <div className="large-progress"><i style={{ width: `${((stage + 1) / stages.length) * 100}%` }} /></div>
         <div className="stage-list">{stages.map((item, index) => <span className={index < stage ? "stage-done" : index === stage ? "stage-active" : ""} key={item}>{index < stage ? <Check size={13} /> : <i />}{item}</span>)}</div>
         <button className="cancel-analysis" onClick={cancelAnalysis}>Cancel analysis</button>
@@ -592,7 +578,7 @@ function AnalyzeView({ theme }: { theme: VoxauthTheme }) {
 
   return (
     <div className="view-stack analyze-view">
-      <PageHeader eyebrow="VOICE AUTHENTICITY LAB" title="Analyze a recording" copy={`Upload or capture a ${languageProfiles[language].label} voice sample for a windowed, fine-tuned AASIST-L authenticity assessment.`} />
+      <PageHeader title="Analyze a recording" copy="Upload or record an Urdu voice sample." />
       <div className="analysis-layout">
         <section className="studio-panel input-panel">
           <div className="input-tabs" role="tablist"><button className={tab === "upload" ? "active" : ""} onClick={() => setTab("upload")}><CloudUpload size={17} /> Upload audio</button><button className={tab === "record" ? "active" : ""} onClick={() => setTab("record")}><Mic2 size={17} /> Record now</button></div>
@@ -628,8 +614,7 @@ function AnalyzeView({ theme }: { theme: VoxauthTheme }) {
 
         <aside className="analysis-sidebar">
           <section className="studio-panel analysis-options">
-            <div className="panel-heading"><div><span>ANALYSIS SETUP</span><h3>Preflight</h3></div></div>
-            <label>Analysis profile<select value={language} onChange={(e) => setLanguage(e.target.value as "ur" | "ar")}><option value="ur">Urdu</option><option value="ar">Arabic</option></select><ChevronDown size={16} /></label>
+            <div className="panel-heading"><div><h3>Preflight</h3></div></div>
             <div className="model-row"><span><Languages size={17} /><span><strong>{languageProfiles[language].modelName}</strong><small>{languageProfiles[language].modelDescription}</small></span></span><span className="available-badge">CONFIGURED</span></div>
             <div className="quality-guide"><Gauge size={18} /><span><strong>For the best result</strong><small>Use 10+ seconds of clear speech with minimal music or overlapping speakers.</small></span></div>
             <div className="consent-row"><input id="analysis-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><label htmlFor="analysis-consent"><i><Check size={12} /></i><span>I have permission to analyze this recording and understand this result is probabilistic.</span></label></div>
@@ -646,7 +631,6 @@ function AnalyzeView({ theme }: { theme: VoxauthTheme }) {
 function HistoryView({ onAnalyze }: { onAnalyze: () => void }) {
   const [items, setItems] = useState<HistoryItem[] | null>(null);
   const [error, setError] = useState("");
-  const [query, setQuery] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -660,23 +644,18 @@ function HistoryView({ onAnalyze }: { onAnalyze: () => void }) {
     return () => controller.abort();
   }, []);
 
-  const visible = (items ?? []).filter((item) =>
-    item.filename.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const visible = items ?? [];
 
   return (
     <div className="view-stack">
-      <PageHeader eyebrow="EVIDENCE LIBRARY" title="Analysis history" copy="Every analysis saved by the backend, newest first." action={<button className="studio-primary" onClick={onAnalyze}><Plus size={17} /> New analysis</button>} />
+      <PageHeader title="Analysis history" action={<button className="studio-primary" onClick={onAnalyze}><Plus size={17} /> New analysis</button>} />
       <section className="studio-panel history-panel">
-        <div className="history-toolbar">
-          <label><Search size={16} /><input placeholder="Search by filename…" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
-        </div>
         <div className="history-table">
           <div className="history-head"><span>FILE</span><span>VERDICT</span><span>LANGUAGE</span><span>QUALITY</span><span>ANALYZED</span><span /></div>
           {error && <div className="analysis-api-error"><AlertTriangle size={14} /><span>{error}</span></div>}
           {!error && items === null && <p style={{ padding: "24px" }}>Loading…</p>}
           {!error && items !== null && visible.length === 0 && (
-            <p style={{ padding: "24px" }}>{items.length === 0 ? "No analyses saved yet. Run one from New analysis." : "No files match your search."}</p>
+            <p style={{ padding: "24px" }}>No analyses saved yet. Run one from New analysis.</p>
           )}
           {visible.map((item) => (
             <div className="history-row" key={item.analysis_id}>
@@ -689,7 +668,7 @@ function HistoryView({ onAnalyze }: { onAnalyze: () => void }) {
             </div>
           ))}
         </div>
-        <div className="table-footer"><span>{items ? `Showing ${visible.length} of ${items.length} saved analyses` : ""}</span></div>
+        <div className="table-footer"><span>{items ? `${items.length} saved ${items.length === 1 ? "analysis" : "analyses"}` : ""}</span></div>
       </section>
     </div>
   );
@@ -718,22 +697,16 @@ function AnalyticsView() {
   const authentic = stats?.verdicts.authentic ?? 0;
   const uncertain = stats?.verdicts.uncertain ?? 0;
   const urdu = stats?.languages.ur ?? 0;
-  const arabic = stats?.languages.ar ?? 0;
   const goodQuality = stats?.quality.good ?? 0;
   const daily = stats?.daily ?? [];
   const niceMax = Math.max(4, Math.ceil(Math.max(0, ...daily.map((d) => d.total)) / 4) * 4);
   const ticks = [niceMax, (niceMax * 3) / 4, niceMax / 2, niceMax / 4, 0];
   const labelEvery = days <= 7 ? 1 : days <= 30 ? 5 : 15;
-  const topLanguage = arabic > urdu
-    ? { native: "عربی", name: "ARABIC", count: arabic }
-    : { native: "اُردُو", name: "URDU", count: urdu };
 
   return (
     <div className="view-stack">
       <PageHeader
-        eyebrow="WORKSPACE INTELLIGENCE"
         title="Analytics"
-        copy="Computed from the analyses saved in your database."
         action={
           <select className="studio-secondary" value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Time range">
             <option value={7}>Last 7 days</option>
@@ -755,7 +728,7 @@ function AnalyticsView() {
 
       <section className="analytics-grid">
         <article className="studio-panel volume-chart">
-          <div className="panel-heading"><div><span>ANALYSIS VOLUME</span><h3>Analyses per day</h3></div></div>
+          <div className="panel-heading"><div><h3>Analyses per day</h3></div></div>
           <div className="chart-y-labels">{ticks.map((tick) => <span key={tick}>{tick}</span>)}</div>
           <div className="bar-chart">
             {daily.map((day, index) => (
@@ -768,17 +741,16 @@ function AnalyticsView() {
         </article>
 
         <article className="studio-panel language-chart">
-          <div className="panel-heading"><div><span>LANGUAGE COVERAGE</span><h3>Audio analyzed</h3></div></div>
-          <div className="language-big"><span>{topLanguage.native}</span><strong>{topLanguage.name}</strong><small>{topLanguage.count} analyses</small></div>
+          <div className="panel-heading"><div><h3>Audio analyzed</h3></div></div>
+          <div className="language-big"><span>اُردُو</span><strong>URDU</strong><small>{urdu} analyses</small></div>
           <div className="language-progress"><span><small>Urdu</small><strong>{pct(urdu)}%</strong></span><div><i style={{ width: `${pct(urdu)}%` }} /></div></div>
-          <div className="language-progress violet"><span><small>Arabic</small><strong>{pct(arabic)}%</strong></span><div><i style={{ width: `${pct(arabic)}%` }} /></div></div>
           <div className="language-progress"><span><small>Good input quality</small><strong>{pct(goodQuality)}%</strong></span><div><i style={{ width: `${pct(goodQuality)}%` }} /></div></div>
         </article>
       </section>
 
       <section className="analytics-grid lower">
         <article className="studio-panel review-chart">
-          <div className="panel-heading"><div><span>VERDICT MIX</span><h3>Model verdicts</h3></div></div>
+          <div className="panel-heading"><div><h3>Model verdicts</h3></div></div>
           <div className="review-stat">
             <div className="review-ring"><strong>{pct(synthetic)}%</strong><span>synthetic</span></div>
             <div>
@@ -790,7 +762,7 @@ function AnalyticsView() {
         </article>
 
         <article className="studio-panel limitation-panel">
-          <div className="panel-heading"><div><span>INPUT LIMITATIONS</span><h3>Most common quality warnings</h3></div></div>
+          <div className="panel-heading"><div><h3>Most common quality warnings</h3></div></div>
           {stats && stats.warnings.length === 0 && <p>No input-quality warnings recorded.</p>}
           {stats?.warnings.map((warning) => (
             <div className="limitation-row" key={warning.message}>
@@ -807,16 +779,16 @@ function AnalyticsView() {
 function CoverageView() {
   const languages = [
     { native: "اُردُو", name: "Urdu", status: "INTEGRATED", tone: "available", copy: "The fine-tuned AASIST-L TTS+VC inference path is active; broader calibration remains an explicit evaluation task.", version: "AASIST-L Urdu FT" },
-    { native: "عر", name: "Arabic", status: "INTEGRATED", tone: "available", copy: "The fine-tuned AASIST-L AFAD-MSA inference path is active; broader calibration remains an explicit evaluation task.", version: "AASIST-L Arabic FT" },
+    { native: "عر", name: "Arabic", status: "PLANNED", tone: "planned", copy: "Arabic analysis is planned and is not yet available in the studio.", version: "Roadmap" },
     { native: "پښتو", name: "Pashto", status: "PLANNED", tone: "planned", copy: "Dataset construction and TTS coverage are still being scoped; no pretrained synthesis system currently supports Pashto.", version: "Roadmap" },
     { native: "فارسی", name: "Persian", status: "PLANNED", tone: "planned", copy: "Dataset and dialect (Iranian vs. Dari) requirements under review.", version: "Roadmap" },
   ];
   return (
     <div className="view-stack">
-      <PageHeader eyebrow="MODEL TRANSPARENCY" title="Language coverage" copy="A model is only useful when you know where it works—and where it doesn’t." />
-      <section className="coverage-hero-studio"><SignalField /><div><span><Globe2 size={16} /> COVERAGE PRINCIPLE</span><h2>No language ships<br />as a vague promise.</h2><p>Every model status is explicit, versioned, and paired with limitations. Urdu has an active AASIST-L integration, with calibration still required before operational use.</p></div><div className="coverage-score"><span>02</span><small>integrated<br />profiles</small></div></section>
+      <PageHeader title="Language coverage" copy="A model is only useful when you know where it works—and where it doesn’t." />
+      <section className="coverage-hero-studio"><SignalField /><div><h2>No language ships<br />as a vague promise.</h2><p>Every language shows its status and limitations. Urdu is active; Arabic is planned.</p></div><div className="coverage-score"><span>01</span><small>integrated<br />profile</small></div></section>
       <div className="language-card-grid">{languages.map((item) => <article className={`studio-panel language-card lang-${item.tone}`} key={item.name}><div className="language-card-top"><span>{item.native}</span><span className={`language-status status-${item.tone}`}><i />{item.status}</span></div><h3>{item.name}</h3><p>{item.copy}</p><div><span>MODEL STATUS</span><strong>{item.version}</strong></div></article>)}</div>
-      <section className="studio-panel coverage-guidance"><ShieldCheck size={24} /><div><h3>Responsible coverage labels</h3><p>Integrated means the inference path is active, not that accuracy has been validated for every Urdu domain. Evaluation and calibration remain explicit release gates.</p></div><button>Read methodology <ArrowRight size={15} /></button></section>
+      <section className="studio-panel coverage-guidance"><ShieldCheck size={24} /><div><h3>Responsible coverage labels</h3><p>Integrated means the inference path is active, not that accuracy has been validated for every Urdu domain. Evaluation and calibration remain explicit release gates.</p></div></section>
     </div>
   );
 }
@@ -824,11 +796,11 @@ function CoverageView() {
 function SettingsView() {
   return (
     <div className="view-stack">
-      <PageHeader eyebrow="WORKSPACE" title="Settings" copy="Manage your profile, workspace preferences, data controls, and notifications." />
+      <PageHeader title="Settings" />
       <section className="settings-layout">
         <nav className="settings-nav"><button className="active"><UserRound /> Profile</button><button><Users /> Team</button><button><Bell /> Notifications</button><button><LockKeyhole /> Data & privacy</button></nav>
         <article className="studio-panel settings-card">
-          <div className="panel-heading"><div><span>PERSONAL PROFILE</span><h3>Your details</h3></div></div>
+          <div className="panel-heading"><div><h3>Your details</h3></div></div>
           <div className="profile-row"><span className="avatar avatar-large">ND</span><div><strong>Nawaal Dar</strong><small>Workspace administrator</small></div><button>Change photo</button></div>
           <div className="settings-form">
             <label>Full name<input defaultValue="Nawaal Dar" /></label>
@@ -895,7 +867,7 @@ export function StudioPage() {
     <main className="studio-shell">
       <aside className={`studio-sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <div className="sidebar-brand"><Link href="/" aria-label="Back to Voxauth home"><VoxauthLogo /></Link><button onClick={() => setSidebarOpen(false)} aria-label="Close navigation"><X /></button></div>
-        <div className="workspace-switcher"><span className="workspace-icon">AU</span><span><strong>Voxauth Labs</strong><small>Production workspace</small></span><ChevronDown size={15} /></div>
+        <div className="workspace-switcher"><span className="workspace-icon">AU</span><span><strong>Voxauth Labs</strong><small>Production workspace</small></span></div>
         <nav aria-label="Workspace navigation">
           <span className="nav-label">WORKSPACE</span>
           {navItems.slice(0, 4).map((item) => {
@@ -908,11 +880,6 @@ export function StudioPage() {
             return <button className={view === item.id ? "active" : ""} key={item.id} onClick={() => navigate(item.id)}><Icon size={18} /><span>{item.label}</span><i className="nav-live-dot" /></button>;
           })}
         </nav>
-        <div className="sidebar-bottom">
-          <button><BookOpen size={17} /> Documentation <span>↗</span></button>
-          <button><LifeBuoy size={17} /> Help & support</button>
-          <button className={`profile-button ${view === "settings" ? "active" : ""}`} onClick={() => navigate("settings")}><span className="avatar">ND</span><span><strong>Nawaal Dar</strong><small>Administrator</small></span><Settings size={16} /></button>
-        </div>
       </aside>
 
       {sidebarOpen && <button className="sidebar-scrim" onClick={() => setSidebarOpen(false)} aria-label="Close navigation" />}
@@ -920,13 +887,9 @@ export function StudioPage() {
       <section className="studio-main">
         <header className="studio-topbar">
           <button className="studio-menu" onClick={() => setSidebarOpen(true)} aria-label="Open navigation"><Menu /></button>
-          <div className="command-search"><Search size={16} /><span>Search anything…</span><kbd>⌘ K</kbd></div>
           <div className="topbar-actions">
             <ThemeSwitcher compact />
             <span className={`system-health system-health-${apiStatus}`}><i /> {apiStatus === "ready" ? "AASIST ready" : apiStatus === "unavailable" ? "AASIST unavailable" : "Checking AASIST"}</span>
-            <button aria-label="Notifications" className="notification-button"><Bell size={18} /><i /></button>
-            <span className="topbar-divider" />
-            <button className="topbar-profile"><span className="avatar">ND</span><ChevronDown size={14} /></button>
           </div>
         </header>
         <div className="studio-content">
